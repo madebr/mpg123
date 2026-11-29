@@ -123,9 +123,17 @@ struct frame_header
 	int ssize;
 };
 
+// TODO: subsume fresh, new_format ...
+enum decoder_flags
+{
+	MIXED_BLOCK_FOUND = 0x1 // Found a mixed block in the current stream.
+,	MIXED_LSF_FOUND   = 0x2 // Found a mixed MPEG 2.x block, even.
+};
+
 /* There is a lot to condense here... many ints can be merged as flags; though the main space is still consumed by buffers. */
 struct mpg123_handle_struct
 {
+	unsigned int decflags; // decoder  flags, to subsume some of the below.
 	int fresh; /* to be moved into flags */
 	int new_format;
 	real hybrid_block[2][2][SBLIMIT*SSLIMIT];
