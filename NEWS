@@ -32,6 +32,14 @@
    case yet.
 -- DLL-export off_t wrappers regardless of build system by ensuring
    MPG123_EXPORT on wrapper definitions (bug 395).
+-- Fixes around handling of mixed blocks and intensity stereo. This includes
+   an invalid read in mpg123_moreinfo usage, which is a normally inactive
+   feature for the mp3x frame analyzer. The decoder is now theoretically
+   more correct, fixing long-standing inaccuracies in layer III decoding, but
+   no real-world encoded files have been found which would be affected by
+   this. Synthetic fuzzer files are what we got. The moreinfo extraction
+   got also a bit more useful due to some reworking for applying the fixes.
+   (private report from A. Leidinger)
 - libsyn123: Also DLL-export off_t wrappers (bug 395).
 
 1.33.7
