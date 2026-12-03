@@ -40,6 +40,10 @@
    this. Synthetic fuzzer files are what we got. The moreinfo extraction
    got also a bit more useful due to some reworking for applying the fixes.
    (private report from A. Leidinger)
+-- Catch overflows inside the mpg123 handle for layer III when accessing
+   gainpow2. (bug 396)
+-- Be nice to the C compiler and define layer I scale_index as 1D like
+   it is accessed. (bug 396)
 - libsyn123: Also DLL-export off_t wrappers (bug 395).
 
 1.33.7
