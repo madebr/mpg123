@@ -1,3 +1,7 @@
+1.34.1
+------
+- compat: build fix on win32 without unistd.h (stray define, sorry)
+
 1.34.0
 ------
 - ports/cmake:

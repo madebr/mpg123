@@ -46,7 +46,6 @@
 #define  STDIN_FILENO _fileno(stdin)
 #define STDOUT_FILENO _fileno(stdout)
 #define STDERR_FILENO _fileno(stderr)
-#define
 
 #else
 
