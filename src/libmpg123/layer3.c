@@ -1,7 +1,7 @@
 /*
 	layer3.c: the layer 3 decoder
 
-	copyright 1995-2021 by the mpg123 project - free software under the terms of the LGPL 2.1
+	copyright 1995-2026 by the mpg123 project - free software under the terms of the LGPL 2.1
 	see COPYING and AUTHORS files in distribution or http://mpg123.org
 	initially written by Michael Hipp
 
@@ -23,6 +23,14 @@
 #include "getbits.h"
 #include "../common/debug.h"
 
+// Limit accesses to gainpow2 table, necessary for very small gains that result
+// in (near) zero samples anyway. Proper encoders encode zero to begin with, but
+// we must deal with garbage.
+static const int gainpow2_maxidx = (256+118+4+1)-1;
+#define GAINPOW2_LIMIT(fr,i,base) do { \
+  if( (base)-(fr)->gainpow2+(i) > (gainpow2_maxidx)) \
+    (i) = (fr)->gainpow2 + gainpow2_maxidx - (base); \
+  } while(0)
 
 /* Predeclare the assembly routines, only called from wrappers here. */
 void INT123_dct36_3dnow   (real *,real *,real *,const real *,real *);
@@ -111,6 +119,7 @@ void INT123_init_layer3_stuff(mpg123_handle *fr, real (*gainpow2_func)(mpg123_ha
 #else
 	for(i=-256;i<118+4;i++)
 		fr->gainpow2[i+256] = gainpow2_func(fr,i);
+	fr->gainpow2[i+256] = 0; // end value as clear zero
 #endif
 
 	for(j=0;j<9;j++)
@@ -296,7 +305,7 @@ static int III_get_side_info(mpg123_handle *fr, struct III_sideinfo *si,int ster
 				else
 				{
 					gr_info->region1start = 54>>1;
-					gr_info->region2start = 576>>1; 
+					gr_info->region2start = 576>>1;
 				} 
 			}
 		}
@@ -681,20 +690,23 @@ static int III_dequantize_sample(mpg123_handle *fr, real xr[SBLIMIT][SSLIMIT],in
 					CHECK_XRPNT_SET;
 					lwin  = *m++;
 					cb    = *m++;
+					int gpi = (*scf++) << shift;
 					if(lwin == 3)
 					{
+						GAINPOW2_LIMIT(fr, gpi, gr_info->pow2gain);
 #ifdef REAL_IS_FIXED
-						gainpow2_scale_idx = (int)(gr_info->pow2gain + (*scf << shift) - fr->gainpow2);
+						gainpow2_scale_idx = (int)(gr_info->pow2gain + gpi - fr->gainpow2);
 #endif
-						v = gr_info->pow2gain[(*scf++) << shift];
+						v = gr_info->pow2gain[gpi];
 						step = 1;
 					}
 					else
 					{
+						GAINPOW2_LIMIT(fr, gpi, gr_info->full_gain[lwin]);
 #ifdef REAL_IS_FIXED
-						gainpow2_scale_idx = (int)(gr_info->full_gain[lwin] + (*scf << shift) - fr->gainpow2);
+						gainpow2_scale_idx = (int)(gr_info->full_gain[lwin] + gpi - fr->gainpow2);
 #endif
-						v = gr_info->full_gain[lwin][(*scf++) << shift];
+						v = gr_info->full_gain[lwin][gpi];
 						step = 3;
 					}
 				}
@@ -813,20 +825,23 @@ static int III_dequantize_sample(mpg123_handle *fr, real xr[SBLIMIT][SSLIMIT],in
 						CHECK_XRPNT_SET;
 						lwin = *m++;
 						cb = *m++;
+						int gpi = (*scf++) << shift;
 						if(lwin == 3)
 						{
+							GAINPOW2_LIMIT(fr,gpi,gr_info->pow2gain);
 #ifdef REAL_IS_FIXED
-							gainpow2_scale_idx = (int)(gr_info->pow2gain + (*scf << shift) - fr->gainpow2);
+							gainpow2_scale_idx = (int)(gr_info->pow2gain + gpi - fr->gainpow2);
 #endif
-							v = gr_info->pow2gain[(*scf++) << shift];
+							v = gr_info->pow2gain[gpi];
 							step = 1;
 						}
 						else
 						{
+							GAINPOW2_LIMIT(fr,gpi,gr_info->full_gain[lwin]);
 #ifdef REAL_IS_FIXED
-							gainpow2_scale_idx = (int)(gr_info->full_gain[lwin] + (*scf << shift) - fr->gainpow2);
+							gainpow2_scale_idx = (int)(gr_info->full_gain[lwin] + gpi - fr->gainpow2);
 #endif
-							v = gr_info->full_gain[lwin][(*scf++) << shift];
+							v = gr_info->full_gain[lwin][gpi];
 							step = 3;
 						}
 					}
@@ -921,8 +936,11 @@ static int III_dequantize_sample(mpg123_handle *fr, real xr[SBLIMIT][SSLIMIT],in
 					{
 #ifdef REAL_IS_FIXED
 						gainpow2_scale_idx = (int)(gr_info->pow2gain + (*scf << shift) - fr->gainpow2);
+						GAINPOW2_LIMIT(fr,gainpow2_scale_idx,fr->gainpow2);
 #endif
-						v = gr_info->pow2gain[(*(scf++) + (*pretab++)) << shift];
+						int gpi = (*(scf++) + (*pretab++)) << shift;
+						GAINPOW2_LIMIT(fr,gpi,gr_info->pow2gain);
+						v = gr_info->pow2gain[gpi];
 					}
 				}
 				{
@@ -1043,8 +1061,11 @@ static int III_dequantize_sample(mpg123_handle *fr, real xr[SBLIMIT][SSLIMIT],in
 						{
 #ifdef REAL_IS_FIXED
 							gainpow2_scale_idx = (int)(gr_info->pow2gain + (*scf << shift) - fr->gainpow2);
+							GAINPOW2_LIMIT(fr,gainpow2_scale_idx,fr->gainpow2);
 #endif
-							v = gr_info->pow2gain[((*scf++) + (*pretab++)) << shift];
+							int gbi = ((*scf++) + (*pretab++)) << shift;
+							GAINPOW2_LIMIT(fr,gbi,gr_info->pow2gain);
+							v = gr_info->pow2gain[gbi];
 						}
 					}
 					mc--;

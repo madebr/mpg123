@@ -39,9 +39,12 @@
 #elif defined(HWCAP_ARM_ASIMD)
 #define NEON_FLAG HWCAP_ARM_ASIMD
 #endif /* flags */
+#elif defined(HAVE_PROCESSTHREADSAPI_H)
+#include <processthreadsapi.h>
+#define NEON_CALL IsProcessorFeaturePresent(PF_ARM_NEON_INSTRUCTIONS_AVAILABLE)
 #endif
 
-#if !(defined(NEON_IS_BUILTIN) || defined(NEON_FLAG))
+#if !(defined(NEON_IS_BUILTIN) || defined(NEON_FLAG) || defined(NEON_CALL))
 #define NEON_CHECK
 #endif
 
@@ -74,6 +77,8 @@ unsigned int INT123_getcpuflags(struct cpuflags* cf)
 	unsigned long hwcaps = getauxval(AT_HWCAP);
 	if(hwcaps & NEON_FLAG)
 		cf->has_neon = 1;
+#elif defined(NEON_CALL)
+	cf->has_neon = (NEON_CALL) ? 1 : 0;
 #elif defined(NEON_CHECK)
 
 // This code should vanish at some point. It is dangerous.

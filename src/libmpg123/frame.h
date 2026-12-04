@@ -1,7 +1,7 @@
 /*
 	frame: Central data structures and opmitization hooks.
 
-	copyright 2007-2023 by the mpg123 project - free software under the terms of the LGPL 2.1
+	copyright 2007-2026 by the mpg123 project - free software under the terms of the LGPL 2.1
 	see COPYING and AUTHORS files in distribution or http://mpg123.org
 	initially written by Thomas Orgis
 */
@@ -179,7 +179,7 @@ struct mpg123_handle_struct
 #ifdef REAL_IS_FIXED
 	const real *gainpow2; // Actually static storage elsewhere.
 #else
-	real gainpow2[256+118+4]; /* not really dynamic, just different for mmx */
+	real gainpow2[256+118+4+1]; /* not really dynamic, just different for mmx */
 #endif
 	/* layer2 */
 	real muls[27][64];	/* also used by layer 1 */
