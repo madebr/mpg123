@@ -198,7 +198,7 @@ else
 fi
 
 dnl We need the windows header also for checking the module mechanism.
-AC_CHECK_HEADERS([windows.h])
+AC_CHECK_HEADERS([windows.h processthreadsapi.h])
 # enable win32 code
 if test "x$ac_cv_header_windows_h" = xyes -a "x$host_os" != xcygwin -a "x$host_os" != xmidipix; then
   win32_specific_codes=enabled

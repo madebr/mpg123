@@ -28,8 +28,8 @@
 - libmpg123:
 -- avoid possibly dangerous runtime NEON check on ARM where
    NEON code generation is active or the auxval hwcaps are available
-   (Linux, Android). See bug 394). Not the full fix for the general
-   case yet.
+   (Linux, Android), or Win32 API tells us that NEON is there.
+   See bug 394). Not the full fix for the general case yet.
 -- DLL-export off_t wrappers regardless of build system by ensuring
    MPG123_EXPORT on wrapper definitions (bug 395).
 -- Fixes around handling of mixed blocks and intensity stereo. This includes
