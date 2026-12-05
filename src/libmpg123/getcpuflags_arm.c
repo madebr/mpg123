@@ -39,13 +39,20 @@
 #elif defined(HWCAP_ARM_ASIMD)
 #define NEON_FLAG HWCAP_ARM_ASIMD
 #endif /* flags */
-#elif defined(HAVE_PROCESSTHREADSAPI_H)
-#include <processthreadsapi.h>
-#define NEON_CALL IsProcessorFeaturePresent(PF_ARM_NEON_INSTRUCTIONS_AVAILABLE)
+#elif defined(HAVE_WINDOWS_H)
+#  define WIN32_LEAN_AND_MEAN 1
+#  include <windows.h>
+#  ifndef PF_ARM_NEON_INSTRUCTIONS_AVAILABLE
+#    define PF_ARM_NEON_INSTRUCTIONS_AVAILABLE 19
+#  endif
+#  define NEON_CALL IsProcessorFeaturePresent(PF_ARM_NEON_INSTRUCTIONS_AVAILABLE)
 #endif
 
 #if !(defined(NEON_IS_BUILTIN) || defined(NEON_FLAG) || defined(NEON_CALL))
 #define NEON_CHECK
+// Warning is non-standard, but a compiler stumbling here is OK, as we really
+// discourage this code path.
+#warning "Building non-thread-safe NEON runtime check."
 #endif
 
 
