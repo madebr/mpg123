@@ -26,19 +26,25 @@
 // Compiler is configured to emit NEON itself, no sense in checking.
 #define NEON_IS_BUILTIN
 #elif defined(HAVE_SYS_AUXV_H)
+#  include <sys/auxv.h>
+#  if defined(HAVE_GETAUXVAL)
+// Linux, Android
 // Try the auxv method to query capabilities from the kernel.
 // Documenation varies about which flag to test. I assume it's all defines and
 // can be checked. I see discussions with and without ARM infix. Just trying all.
-#include <sys/auxv.h>
-#ifdef HWCAP_ARM_NEON
-#define NEON_FLAG HWCAP_ARM_NEON
-#elif defined(HWCAP_NEON)
-#define NEON_FLAG HWCAP_NEON
-#elif defined(HWCAP_ASIMD)
-#define NEON_FLAG HWCAP_ASIMD
-#elif defined(HWCAP_ARM_ASIMD)
-#define NEON_FLAG HWCAP_ARM_ASIMD
-#endif /* flags */
+#    ifdef HWCAP_ARM_NEON
+#      define NEON_FLAG HWCAP_ARM_NEON
+#    elif defined(HWCAP_NEON)
+#      define NEON_FLAG HWCAP_NEON
+#    elif defined(HWCAP_ASIMD)
+#      define NEON_FLAG HWCAP_ASIMD
+#    elif defined(HWCAP_ARM_ASIMD)
+#      define NEON_FLAG HWCAP_ARM_ASIMD
+#    endif /* flags */
+#  elif defined(HAVE_ELF_AUX_INFO)
+// BSDs
+#    define NEON_FLAG HWCAP_NEON
+#  endif
 #elif defined(HAVE_WINDOWS_H)
 #  define WIN32_LEAN_AND_MEAN 1
 #  include <windows.h>
@@ -81,9 +87,18 @@ unsigned int INT123_getcpuflags(struct cpuflags* cf)
 #ifdef NEON_IS_BUILTIN
 	cf->has_neon = 1;
 #elif defined(NEON_FLAG)
+#  if defined(HAVE_GETAUXVAL)
 	unsigned long hwcaps = getauxval(AT_HWCAP);
 	if(hwcaps & NEON_FLAG)
 		cf->has_neon = 1;
+#  elif defined(HAVE_ELF_AUX_INFO)
+	unsigned long hwcaps  = 0;
+	if( (elf_aux_info(AT_HWCAP, (void *)&hwcaps, (int)sizeof(hwcaps)) == 0)
+	&&	(hwcaps & NEON_FLAG) )
+		cf->has_neon = 1;
+#  else
+#    error "No flag method for NEON."
+#  endif
 #elif defined(NEON_CALL)
 	cf->has_neon = (NEON_CALL) ? 1 : 0;
 #elif defined(NEON_CHECK)

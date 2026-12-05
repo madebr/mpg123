@@ -154,7 +154,7 @@ if echo " $LIBS" | grep -q -w -- -lrt; then
   LIBRT=-lrt
 fi
 # Could actually be missing.
-AC_CHECK_FUNCS([clock_gettime])
+AC_CHECK_FUNCS([clock_gettime getauxval elf_aux_info])
 LIBS=$oldLIBS
 AC_SUBST(LIBM)
 dnl "Checking for egrep is broken after removal of libltdl stuff... checks use $EGREP, so searching it here."
