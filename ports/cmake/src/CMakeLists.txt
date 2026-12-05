@@ -73,6 +73,8 @@ check_function_exists(fork HAVE_FORK)
 check_function_exists(execvp HAVE_EXECVP)
 check_function_exists(ctermid HAVE_CTERMID)
 check_function_exists(clock_gettime HAVE_CLOCK_GETTIME)
+check_function_exists(getauxval HAVE_GETAUXVAL)
+check_function_exists(elf_aux_info HAVE_ELF_AUX_INFO)
 
 check_type_size(off_t MPG123_SIZEOF_OFF_T)
 
