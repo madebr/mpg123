@@ -226,7 +226,7 @@ case "$host" in
 		  AC_DEFINE( [WINDOWS_UWP], 1, [Windows UWP build] )
 		fi
 	;;
-	linux*)
+	*-linux*)
 		dnl Android is linux, but a bit different
 		AC_MSG_CHECKING([for an Android system])
 		AC_PREPROC_IFELSE([AC_LANG_PROGRAM(
