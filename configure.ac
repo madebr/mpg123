@@ -870,10 +870,10 @@ case $host in
   aarch64-*linux*|arm64-*linux*|aarch64-*bsd*|arm64-*bsd*|aarch64-apple-darwin*|arm64-apple-darwin*)
     cpu_type="aarch64"
   ;;
-  arm*-*-linux*-*eabihf|armv7hl*-*-linux*)
+  arm*-*-linux*-*eabihf|armv7hl*-*-linux*|arm*-*bsd*hf)
     cpu_type="arm_fpu"
   ;;
-  arm*-*-linux*)
+  arm*-*-linux*|arm*-*bsd*)
     # check that... perhaps we are better off on arm with kernel math emulation
     cpu_type="arm_nofpu"
   ;;
