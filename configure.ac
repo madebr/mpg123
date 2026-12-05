@@ -246,6 +246,29 @@ case "$host" in
 	;;
 esac
 
+# fall-back 32 bit ARM cpu type if host spec is not clear about
+# floating-point support
+arm_cpu_type=arm_nofpu
+case "$host" in
+  arm*)
+    dnl hardfloat should define __ARM_PCS_VFP
+    AC_MSG_CHECKING([for ARM floating point support (VFP)])
+    AC_PREPROC_IFELSE(
+      [AC_LANG_PROGRAM(
+      [[
+#ifndef __ARM_PCS_VFP
+# error "No VFP."
+#endif
+]],[[;]])
+      ],[
+        arm_cpu_type=arm_fpu
+        AC_MSG_RESULT([yes])
+      ],[
+        AC_MSG_RESULT([no])
+      ]
+    )
+  ;;
+esac
 
 if test x$win32_specific_codes = xenabled; then
   # Check GetThreadErrorMode
@@ -874,8 +897,7 @@ case $host in
     cpu_type="arm_fpu"
   ;;
   arm*-*-linux*|arm*-*bsd*)
-    # check that... perhaps we are better off on arm with kernel math emulation
-    cpu_type="arm_nofpu"
+    cpu_type="$arm_cpu_type"
   ;;
   armv7*-apple-darwin*)
     cpu_type="arm_fpu"
@@ -1016,6 +1038,12 @@ case $host in
     # no struct winsize without _ALL_SOURCE
     sys_cppflags=-D_ALL_SOURCE
   ;;
+  	arm*)
+		AC_MSG_WARN([Unknown host operating system])
+		cpu_type="$arm_cpu_type"
+		buffer=disabled
+       		newoldwritesample=enabled
+   	;; 
 	i386-*)
 		AC_MSG_WARN([Unknown host operating system])
 		cpu_type="i386"
