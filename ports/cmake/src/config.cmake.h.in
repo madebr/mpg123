@@ -27,7 +27,9 @@
 // Define if frame index should be used.
 #cmakedefine FRAME_INDEX 1
 
+// Define if gapless is enabled.
 #cmakedefine GAPLESS 1
+
 #cmakedefine HAVE_ATOLL 1
 #cmakedefine HAVE_DIRENT_H 1
 #cmakedefine HAVE_DLFCN_H 1
@@ -49,7 +51,10 @@
 #cmakedefine HAVE_EXECVP 1
 #cmakedefine HAVE_CTERMID 1
 #cmakedefine HAVE_CLOCK_GETTIME 1
+#cmakedefine HAVE_GETAUXVAL 1
+#cmakedefine HAVE_ELF_AUX_INFO 1
 #cmakedefine HAVE_STRINGS_H 1
+#cmakedefine HAVE_SYS_AUXV_H 1
 #cmakedefine HAVE_SYS_IOCTL_H 1
 #cmakedefine HAVE_SYS_RESOURCE_H 1
 #cmakedefine HAVE_SYS_SELECT_H 1

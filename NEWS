@@ -1,6 +1,6 @@
 1.34.2
 ------
-- configure: detect more ARM on BSD
+- configure: detect more ARM on BSD, and ARM VFP generally
 - libmpg123: win32 runtime check for ARM NEON without specific header, also
   for cmake build and old-ish OS
 
