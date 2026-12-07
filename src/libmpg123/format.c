@@ -554,6 +554,8 @@ void INT123_invalidate_format(struct audioformat *af)
 	af->encoding = 0;
 	af->rate     = 0;
 	af->channels = 0;
+	af->dec_enc = 0;
+	af->dec_encsize = 0;
 }
 
 /* Number of bytes the decoder produces. */
@@ -571,7 +573,9 @@ int64_t INT123_samples_to_bytes(mpg123_handle *fr , int64_t s)
 
 int64_t INT123_bytes_to_samples(mpg123_handle *fr , int64_t b)
 {
-	return b / fr->af.encsize / fr->af.channels;
+	return (fr->af.encsize > 0 && fr->af.channels > 0)
+	?	b / fr->af.encsize / fr->af.channels
+	:	0;
 }
 
 /* Number of bytes needed for decoding _and_ post-processing. */

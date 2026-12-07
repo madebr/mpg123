@@ -1,8 +1,11 @@
 1.34.2
 ------
 - configure: detect more ARM on BSD, and ARM VFP generally
-- libmpg123: win32 runtime check for ARM NEON without specific header, also
-  for cmake build and old-ish OS
+- libmpg123:
+-- win32 runtime check for ARM NEON without specific header, also
+   for cmake build and old-ish OS
+-- more robustness of continued NtoM decoding if format setup failed
+   (Just don't do that, please.)
 
 1.34.1
 ------
