@@ -253,7 +253,7 @@ case "$host" in
   arm*)
     dnl hardfloat should define __ARM_PCS_VFP
     AC_MSG_CHECKING([for ARM floating point support (VFP)])
-    AC_PREPROC_IFELSE(
+    AC_COMPILE_IFELSE(
       [AC_LANG_PROGRAM(
       [[
 #ifndef __ARM_PCS_VFP
