@@ -849,7 +849,12 @@ static int get_next_frame(mpg123_handle *mh)
 		{
 			debug1("ignoring frame %li", (long)mh->num);
 			if(mh->buffer.size < mh->outblock) return MPG123_NO_SPACE;
-			/* Decoder structure must be current! INT123_decode_update has been called before... */
+			/* Decoder structure must be current. It may not be when
+			   setting up the output format failed before, leaving the
+			   decoder buffers unallocated. Do not decode then. */
+			if( (mh->decoder_change && INT123_decode_update(mh) < 0)
+			||	!(mh->state_flags & FRAME_DECODER_LIVE) )
+				return MPG123_ERR;
 			(mh->do_layer)(mh); mh->buffer.fill = 0;
 #ifndef NO_NTOM
 			/* The ignored decoding may have failed. Make sure ntom stays consistent. */
