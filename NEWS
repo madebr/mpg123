@@ -6,6 +6,8 @@
    for cmake build and old-ish OS
 -- more robustness of continued NtoM decoding if format setup failed
    (Just don't do that, please.)
+-- more robustness of continued decoding with seeking around
+   after format setup failed (bug 397)
 
 1.34.1
 ------
