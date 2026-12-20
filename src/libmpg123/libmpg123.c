@@ -847,6 +847,11 @@ static int get_next_frame(mpg123_handle *mh)
 		/* Decode & discard some frame(s) before beginning. */
 		if(mh->to_ignore && mh->num < mh->firstframe && mh->num >= mh->ignoreframe)
 		{
+			if(! (mh->state_flags & FRAME_DECODER_LIVE) )
+			{
+				error("Cannot ignore frames with dead decoder.");
+				return MPG123_ERR;
+			}
 			debug1("ignoring frame %li", (long)mh->num);
 			if(mh->buffer.size < mh->outblock) return MPG123_NO_SPACE;
 			/* Decoder structure must be current! INT123_decode_update has been called before... */
